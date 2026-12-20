@@ -74,11 +74,27 @@ class Connection(unittest.TestCase):
     def test_요청_오류에서도_가린다(self):
         body = io.BytesIO(f"me@example.com is not allowed on {HOST}".encode())
         error = urllib.error.HTTPError(f"https://{HOST}", 403, "Forbidden", {}, body)
-        with mock.patch.object(deploy.urllib.request, "urlopen", side_effect=error):
+        with mock.patch.object(deploy.OPENER, "open", side_effect=error):
             with self.assertRaisesRegex(deploy.DeployError, "HTTP 403") as caught:
                 deploy.Jobs(HOST, TOKEN).call("GET", "list", name="x")
         self.assertNotIn("me@example.com", str(caught.exception))
         self.assertNotIn(HOST, str(caught.exception))
+
+    def test_인증이_거절되면_값은_숨기고_형식만_알린다(self):
+        cases = (TOKEN, "dapi로 시작함"), ("a1" * 32, "토큰 ID"), (f"https://{HOST}", "주소로 보임"), ("abc", "시작하지 않음")
+        for token, expected in cases:
+            error = urllib.error.HTTPError(f"https://{HOST}", 401, "Unauthorized", {}, io.BytesIO(b"{}"))
+            with mock.patch.object(deploy.OPENER, "open", side_effect=error):
+                with self.assertRaisesRegex(deploy.DeployError, expected) as caught:
+                    deploy.Jobs(HOST, token).call("GET", "list", name="x")
+            self.assertNotIn(token, str(caught.exception))
+            self.assertNotIn(HOST, str(caught.exception))
+
+    def test_다른_주소로_넘겨지면_따라가지_않는다(self):
+        handler = deploy.NoRedirect()
+        request = deploy.urllib.request.Request(f"https://{HOST}/api")
+        self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "https://example.test/"))
+        self.assertTrue(any(isinstance(h, deploy.NoRedirect) for h in deploy.OPENER.handlers))
 
 
 if __name__ == "__main__":

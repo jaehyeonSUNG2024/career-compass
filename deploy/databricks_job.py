@@ -21,6 +21,16 @@ class DeployError(Exception):
     """로그에 그대로 남겨도 되는 오류."""
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """다른 주소로 넘겨지면 토큰을 들고 따라가지 않고 오류로 끝냅니다."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
 class Jobs:
     """Databricks Jobs API. 토큰은 databricks.com 주소로만 보냅니다."""
 
@@ -37,20 +47,36 @@ class Jobs:
         text = text.replace(self.token, "(토큰)").replace(self.host, "(작업 공간)")
         return re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "(계정)", text)
 
+    def shape(self) -> str:
+        """비밀 값을 드러내지 않고 잘못 넣었는지만 짐작하게 하는 설명."""
+        if self.token.startswith("dapi"):
+            token = "dapi로 시작함"
+        elif re.fullmatch(r"[0-9a-f]{64}", self.token):
+            token = "토큰 값이 아니라 토큰 ID로 보임"
+        elif "databricks.com" in self.token:
+            token = "토큰이 아니라 주소로 보임"
+        else:
+            token = "dapi로 시작하지 않음"
+        host = "작업 공간 주소 형식" if re.match(r"dbc-[\w-]+\.cloud\.", self.host) else "dbc-로 시작하지 않는 주소"
+        return f"등록된 값의 형식: 토큰은 {token}, 주소는 {host}."
+
     def call(self, method: str, path: str, **values) -> dict:
         url, data = f"https://{self.host}/api/2.2/jobs/{path}", None
         if method == "GET":
             url += f"?{urllib.parse.urlencode(values)}"
         else:
             data = json.dumps(values).encode()
-        request = urllib.request.Request(url, data, {"Content-Type": "application/json"}, method=method)
-        # 다른 주소로 넘겨지더라도 토큰은 따라가지 않게 합니다.
-        request.add_unredirected_header("Authorization", f"Bearer {self.token}")
+        headers = {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
+        request = urllib.request.Request(url, data, headers, method=method)
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with OPENER.open(request, timeout=60) as response:
                 return json.loads(response.read() or b"{}")
         except urllib.error.HTTPError as error:
+            if 300 <= error.code < 400:
+                raise DeployError(f"{path}: 다른 주소로 넘겨졌습니다. {self.shape()}") from None
             detail = error.read().decode("utf-8", "replace")[:500]
+            if error.code == 401:
+                detail += f"\n{self.shape()}"
             raise DeployError(self.scrub(f"{path}: HTTP {error.code} {detail}")) from None
         except (urllib.error.URLError, TimeoutError) as error:
             raise DeployError(f"{path}: 연결하지 못했습니다 ({type(error).__name__}).") from None
