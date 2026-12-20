@@ -1,5 +1,7 @@
-import { Compass } from "../components/Compass.tsx";
-import { ModuleTable } from "../components/ModuleTable.tsx";
+import Link from "next/link";
+import { Answer } from "../components/Answer.tsx";
+import { SyntheticNotice } from "../components/SyntheticNotice.tsx";
+import { longPeriod } from "../lib/format.ts";
 import { isScored } from "../lib/score.ts";
 import { loadSources } from "../lib/sources.ts";
 
@@ -8,33 +10,39 @@ export const dynamic = "force-static";
 
 export default function Page() {
   const { industries, manifests, axes } = loadSources();
-  const synthetic = axes.filter((a) => a.data.synthetic);
+  const scored = axes.filter(isScored);
+  const planned = manifests.filter((m) => m.status === "planned");
   return (
-    <main>
-      <header className="page-head">
-        <h1>커리어 나침반</h1>
-        <p>어떤 산업으로 갈지, 지표를 나란히 놓고 비교합니다.</p>
-      </header>
-      {synthetic.length === axes.length ? (
-        <p className="notice" role="note">
-          <strong>가상 데이터 데모입니다.</strong> 화면의 모든 수치는 기능을 보여주려고 만든 값이며 실제 산업
-          통계가 아닙니다.
+    <div className="stack">
+      <SyntheticNotice axes={axes} />
+      <Answer industries={industries} axes={scored} />
+
+      <section className="card">
+        <h2>이 답을 읽을 때</h2>
+        <ul className="plain-list">
+          <li>나와 잘 맞는 산업이라는 뜻은 아닙니다. 아직 내 데이터는 들어 있지 않습니다.</li>
+          {scored.map((axis) => (
+            <li key={axis.id}>{axis.spec.plain.caution}</li>
+          ))}
+        </ul>
+        <p className="sub">
+          {scored
+            .map(({ spec, data }) => `${spec.label}: ${longPeriod(data.series[0].points.at(-1)!.period)}까지`)
+            .join(", ")}
+          . <Link href="/evidence">숫자의 근거 보기</Link>
         </p>
-      ) : (
-        synthetic.length > 0 && (
-          <p className="notice" role="note">
-            <strong>
-              {synthetic.map((a) => a.spec.label).join(", ")} 지표는 아직 가상 데이터입니다.
-            </strong>{" "}
-            {synthetic.some(isScored)
-              ? "종합 점수에도 가상 값이 섞여 있으니 판단에 쓰지 마세요."
-              : "종합 점수에는 들어가지 않습니다."}
-          </p>
-        )
-      )}
-      <Compass industries={industries} axes={axes} />
-      <ModuleTable manifests={manifests} axes={axes} />
-      <footer>커리어 판단을 돕는 참고 화면이며 투자 권유가 아닙니다.</footer>
-    </main>
+      </section>
+
+      <section className="card">
+        <h2>앞으로 답할 질문</h2>
+        <ul className="plain-list">
+          {planned.map((m) => (
+            <li key={m.id}>
+              {m.question}? <span className="sub">{m.title}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

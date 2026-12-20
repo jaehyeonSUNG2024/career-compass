@@ -26,7 +26,8 @@ function axis(id: string, min: number, max: number, minSample: number, rows: [st
     sampleSize,
     points: values.map((value, i) => ({ period: `${2025 + Math.floor(i / 4)}-Q${(i % 4) + 1}`, value })),
   }));
-  const spec = { label: id, metric: "", unit: "%", scale: { min, max }, minSample, sampleLabel: "", sampleUnit: "", note: "" };
+  const plain = { text: "{value}", multiply: 1, digits: 1, caution: "" };
+  const spec = { label: id, metric: "", unit: "%", scale: { min, max }, minSample, sampleLabel: "", sampleUnit: "", note: "", plain };
   return { id, provider: "", spec, data: { synthetic: false, retrievedAt: "2026-12-21", series } };
 }
 

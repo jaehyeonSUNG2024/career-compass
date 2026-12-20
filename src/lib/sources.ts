@@ -39,6 +39,16 @@ export function parseManifest(raw: unknown, folder: string): Manifest {
       "axis.scale은 min < max여야 합니다. 점수에 쓰지 않는 참고 지표면 null로 둡니다",
     );
     check(m.axis.minSample > 0, folder, "axis.minSample은 0보다 커야 합니다");
+    const { plain } = m.axis;
+    check(
+      m.axis.scale === null ||
+        (plain?.text?.includes("{value}") &&
+          isText(plain.caution) &&
+          plain.multiply > 0 &&
+          Number.isInteger(plain.digits)),
+      folder,
+      "점수에 쓰는 축에는 axis.plain(text의 {value}, multiply, digits, caution)이 필요합니다",
+    );
   }
   return m;
 }

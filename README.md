@@ -50,7 +50,7 @@ GitHub 서버 중 일부는 KOSIS에 연결되지 않습니다. 그래서 월요
 
 ### 계산 기준과 출처
 
-성장성의 환산 범위(-2~10%)는 2010년 이후 세 산업의 4개 분기 평균(-2.0~9.3%)이 들어가도록 정했습니다.
+성장 속도의 환산 범위(-2~10%)는 2010년 이후 세 산업의 4개 분기 평균(-2.0~9.3%)이 들어가도록 정했습니다.
 
 출처:
 
@@ -112,7 +112,9 @@ sources/                 데이터 모듈
   <모듈>/manifest.json   출처, 민감도, 연결 기준, 비교 축 정의
   <모듈>/demo.json       공개 데모용 가상 데이터
   <모듈>/data.json       수집기가 만든 실제 데이터. 있으면 demo.json 대신 사용
+src/app/                 페이지: 한눈에 보기(/), 숫자의 근거(/evidence), 구조도(/structure)
 src/lib/score.ts         점수 계산
+src/lib/explain.ts       점수를 순위와 쉬운 말로 바꾸기
 src/lib/sources.ts       모듈 읽기와 규격 검사
 src/components/          화면
 tests/                   테스트
@@ -120,9 +122,11 @@ tests/                   테스트
 
 ## 비교 축 추가하기
 
-1. `sources/` 아래에 폴더를 만들고 `industry-gdp/manifest.json`을 복사해 고칩니다. `id`는 폴더 이름과 같아야 합니다. `axis.scale`을 `null`로 두면 점수에 넣지 않고 추이만 보여주는 참고 지표가 됩니다.
+1. `sources/` 아래에 폴더를 만들고 `industry-gdp/manifest.json`을 복사해 고칩니다. `id`는 폴더 이름과 같아야 합니다. `axis.scale`을 `null`로 두면 점수에 넣지 않고 추이만 보여주는 참고 지표가 됩니다. 점수에 넣는 축에는 첫 화면에 쓸 쉬운 문장인 `axis.plain`이 필요합니다.
 2. 수집한 `data.json`이 아직 없으면 `demo.json`을 넣습니다. `"synthetic": true`가 없으면 빌드가 실패합니다.
-3. `npm test`를 실행합니다. 통과하면 화면에 가중치 조절, 점수, 추이 차트가 자동으로 추가됩니다.
+3. `npm test`를 실행합니다. 통과하면 첫 화면의 기준, 점수, 추이 차트가 자동으로 추가됩니다.
+
+데이터가 오는 길이 바뀌면 `src/components/Architecture.tsx`의 구조도도 함께 고칩니다.
 
 산업은 최대 3개까지 색으로 구분됩니다. 더 늘리려면 `src/app/globals.css`의 `--series-*`와 차트 표현을 함께 바꿔야 합니다.
 
