@@ -40,10 +40,12 @@ KOSIS_API_KEY=
 
 ### 자동 수집
 
-`.github/workflows/collect.yml`이 매주 월요일 아침(한국 시간)에 세 수집기를 실행하고, 바뀐 `data.json`을 `main`에 커밋합니다. 그러면 Vercel이 사이트를 다시 배포합니다. 수집이나 규격 검사가 실패하면 아무것도 커밋하지 않아 지난번 값이 그대로 남습니다.
+`.github/workflows/collect.yml`이 매주 한 번 세 수집기를 실행하고, 바뀐 `data.json`을 `main`에 커밋합니다. 그러면 Vercel이 사이트를 다시 배포합니다. 수집이나 규격 검사가 실패하면 아무것도 커밋하지 않아 지난번 값이 그대로 남습니다.
+
+GitHub 서버 중 일부는 KOSIS에 연결되지 않습니다. 그래서 월요일부터 토요일까지 매일 아침(한국 시간) 확인하고, 그 주 값을 아직 받지 못했을 때만 수집합니다. 14일 넘게 받지 못하면 실행이 실패로 표시됩니다.
 
 - 인증키는 저장소의 Settings > Secrets and variables > Actions에 `DART_API_KEY`, `KOSIS_API_KEY`로 넣습니다.
-- 바로 실행하려면 Actions 탭에서 "산업 데이터 수집"을 고르고 Run workflow를 누릅니다.
+- 바로 실행하려면 Actions 탭에서 "산업 데이터 수집"을 고르고 Run workflow를 누릅니다. 연결되지 않는 서버가 걸려 실패하면 다시 실행합니다.
 - `collect/`를 고친 PR에서는 저장하지 않고 수집만 시험합니다.
 
 ### 계산 기준과 출처

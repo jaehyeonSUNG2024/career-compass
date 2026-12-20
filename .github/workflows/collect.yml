@@ -1,8 +1,9 @@
 name: 산업 데이터 수집
 
 on:
+  # 한국 시간 월~토 06:17. 그 주 값을 이미 받았으면 바로 끝납니다. 매일 확인하는 이유는 collect/weekly.py에 있습니다.
   schedule:
-    - cron: "17 21 * * 0" # UTC 일요일 21:17 = 한국 시간 월요일 06:17
+    - cron: "17 21 * * 0-5"
   workflow_dispatch:
   # 수집기를 고친 PR은 합치기 전에 실제 호출까지 시험합니다. 이때 결과는 저장하지 않습니다.
   pull_request:
@@ -17,56 +18,13 @@ concurrency:
   group: collect
 
 jobs:
-  # 임시: 어느 출처가 GitHub 서버의 접속을 받는지 확인합니다. 확인이 끝나면 지웁니다.
-  diagnose:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions: {}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    steps:
-      - name: 접속 확인
-        run: |
-          python3 - <<'PY'
-          import socket, ssl, time
-          from concurrent.futures import ThreadPoolExecutor
-          from pathlib import Path
-
-          def probe(host):
-              results = []
-              for attempt in range(3):
-                  if attempt:
-                      time.sleep(10)
-                  start, stage = time.monotonic(), "DNS"
-                  try:
-                      address = socket.getaddrinfo(host, 443, socket.AF_INET)[0][4][0]
-                      stage = "TCP"
-                      with socket.create_connection((address, 443), timeout=15) as raw:
-                          stage = "TLS"
-                          with ssl.create_default_context().wrap_socket(raw, server_hostname=host):
-                              stage = "OK"
-                  except OSError as error:
-                      stage += f":{type(error).__name__}"
-                  results.append(f"{stage}({time.monotonic() - start:.1f}s)")
-              return f"{host}=" + ",".join(results)
-
-          vendor = Path("/sys/class/dmi/id/sys_vendor")
-          hosts = ["github.com", "kosis.kr", "opendart.fss.or.kr", "ecos.bok.or.kr"]
-          with ThreadPoolExecutor(len(hosts)) as pool:
-              found = " ".join(pool.map(probe, hosts))
-          print(f"::notice::{vendor.read_text().strip() if vendor.exists() else 'unknown'} | {found}")
-          PY
-
   collect:
     # 포크에서 온 PR에는 인증키가 전달되지 않으므로 실행하지 않습니다.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      TZ: Asia/Seoul # 수집일을 한국 날짜로 남깁니다.
+      TZ: Asia/Seoul # 수집일과 주 경계를 한국 날짜로 계산합니다.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -76,8 +34,13 @@ jobs:
         with:
           node-version: 26
 
+      - name: 수집 여부 결정
+        id: plan
+        run: python -m collect.weekly
+
       # 하나라도 실패하면 여기서 멈추고, 사이트는 지난번 값을 그대로 보여줍니다.
       - name: 수집
+        if: steps.plan.outputs.run == 'true'
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
@@ -87,11 +50,12 @@ jobs:
           python -m collect.dart
 
       - name: 모듈 규격 검사
+        if: steps.plan.outputs.run == 'true'
         run: npm test
 
       # Vercel Hobby는 커밋 작성자가 계정 주인이어야 배포하므로 작성자를 저장소 주인으로 둡니다.
       - name: 저장
-        if: github.event_name != 'pull_request'
+        if: steps.plan.outputs.run == 'true' && github.event_name != 'pull_request'
         env:
           OWNER: ${{ github.repository_owner }}
           OWNER_ID: ${{ github.repository_owner_id }}
