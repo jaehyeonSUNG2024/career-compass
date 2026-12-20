@@ -1,19 +1,21 @@
 {
   "id": "industry-growth",
   "title": "기업 공시",
-  "question": "어느 산업이 크고 있나",
+  "question": "대표 기업의 매출이 늘고 있나",
   "status": "active",
   "phase": 1,
-  "provider": "OpenDART",
+  "provider": "OpenDART, 금융감독원 전자공시",
   "schedule": "매주",
   "sensitivity": "public",
   "links": ["company", "industry", "date"],
   "axis": {
-    "label": "성장성",
+    "label": "기업 매출",
     "metric": "대표 기업 매출의 전년 동기 대비 증가율",
     "unit": "%",
-    "scale": { "min": -10, "max": 30 },
+    "scale": null,
     "minSample": 10,
-    "sampleLabel": "기업"
+    "sampleLabel": "기업",
+    "sampleUnit": "곳",
+    "note": "직접 고른 상장사 목록의 중앙값이며 산업 전체의 성장률이 아닙니다. 은행·보험사와 대부분의 증권사는 이 공시 자료에 매출 항목이 없습니다."
   }
 }

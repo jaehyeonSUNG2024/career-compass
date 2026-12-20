@@ -1,10 +1,11 @@
 import type {
   AxisScore,
   AxisSource,
-  AxisSpec,
   Industry,
   IndustryScore,
   Point,
+  Scale,
+  ScoredAxis,
   Weights,
 } from "./types.ts";
 
@@ -13,6 +14,10 @@ export const CLOSE_MARGIN = 5;
 
 const RECENT_PERIODS = 4;
 
+export function isScored(axis: AxisSource): axis is ScoredAxis {
+  return axis.spec.scale !== null;
+}
+
 /** 한 분기의 튀는 값에 흔들리지 않도록 최근 4개 분기를 평균합니다. */
 export function recentAverage(points: Point[]): number | null {
   const recent = points.slice(-RECENT_PERIODS);
@@ -20,16 +25,21 @@ export function recentAverage(points: Point[]): number | null {
   return recent.reduce((sum, p) => sum + p.value, 0) / recent.length;
 }
 
-export function toScore(value: number, scale: AxisSpec["scale"]): number {
+export function toScore(value: number, scale: Scale): number {
   const ratio = (value - scale.min) / (scale.max - scale.min);
   return Math.min(1, Math.max(0, ratio)) * 100;
 }
 
-function scoreAxis(axis: AxisSource, industryId: string): AxisScore {
+/** 기준 규모에 못 미치면 점수도 추이도 보여주지 않습니다. */
+export function enoughSample(axis: AxisSource, sampleSize: number): boolean {
+  return sampleSize >= axis.spec.minSample;
+}
+
+function scoreAxis(axis: ScoredAxis, industryId: string): AxisScore {
   const series = axis.data.series.find((s) => s.industry === industryId);
   const value = series ? recentAverage(series.points) : null;
   const sampleSize = series?.sampleSize ?? 0;
-  const usable = value !== null && sampleSize >= axis.spec.minSample;
+  const usable = value !== null && enoughSample(axis, sampleSize);
   return {
     axisId: axis.id,
     value,
@@ -44,7 +54,7 @@ function scoreAxis(axis: AxisSource, industryId: string): AxisScore {
  */
 export function scoreIndustries(
   industries: Industry[],
-  axes: AxisSource[],
+  axes: ScoredAxis[],
   weights: Weights,
 ): IndustryScore[] {
   return industries.map((industry) => {

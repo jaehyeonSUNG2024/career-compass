@@ -1,4 +1,5 @@
-import type { Manifest, Sensitivity } from "../lib/types.ts";
+import { isScored } from "../lib/score.ts";
+import type { AxisSource, Manifest, Sensitivity } from "../lib/types.ts";
 
 const SENSITIVITY_LABEL: Record<Sensitivity, string> = {
   public: "공개",
@@ -7,7 +8,13 @@ const SENSITIVITY_LABEL: Record<Sensitivity, string> = {
   "very-high": "매우 높음",
 };
 
-export function ModuleTable({ manifests }: { manifests: Manifest[] }) {
+export function ModuleTable({ manifests, axes }: { manifests: Manifest[]; axes: AxisSource[] }) {
+  const status = (m: Manifest) => {
+    const axis = axes.find((a) => a.id === m.id);
+    if (!axis) return `${m.phase}단계 예정`;
+    const kind = axis.data.synthetic ? "가상 데이터" : `실제 데이터 (${axis.data.retrievedAt})`;
+    return isScored(axis) ? kind : `${kind}, 참고용`;
+  };
   return (
     <section className="card" style={{ marginTop: 16 }} aria-labelledby="modules-title">
       <h2 id="modules-title">데이터 모듈</h2>
@@ -32,7 +39,7 @@ export function ModuleTable({ manifests }: { manifests: Manifest[] }) {
                 <td>{m.question}</td>
                 <td>{m.provider}</td>
                 <td>{SENSITIVITY_LABEL[m.sensitivity]}</td>
-                <td>{m.status === "active" ? "가상 데이터" : `${m.phase}단계 예정`}</td>
+                <td>{status(m)}</td>
               </tr>
             ))}
           </tbody>

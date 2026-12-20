@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { seriesColor } from "../lib/colors.ts";
 import { formatValue } from "../lib/format.ts";
-import { CLOSE_MARGIN, judge, rank, scoreIndustries, type Verdict } from "../lib/score.ts";
+import {
+  CLOSE_MARGIN,
+  isScored,
+  judge,
+  rank,
+  scoreIndustries,
+  type Verdict,
+} from "../lib/score.ts";
 import type { AxisSource, Industry, Weights } from "../lib/types.ts";
 import { TrendChart } from "./TrendChart.tsx";
 
@@ -14,7 +21,7 @@ function verdictText(verdict: Verdict): string {
     case "no-weights":
       return "가중치를 하나 이상 올려 주세요";
     case "hold":
-      return "판단 보류: 비교할 표본이 부족합니다";
+      return "판단 보류: 비교할 자료가 부족합니다";
     case "close":
       return `${verdict.first.industry.name}, ${verdict.second.industry.name}: ${verdict.gap}점 차이라 우열을 말하기 어렵습니다`;
     case "lead":
@@ -22,12 +29,18 @@ function verdictText(verdict: Verdict): string {
   }
 }
 
-export function Compass({ industries, axes }: { industries: Industry[]; axes: AxisSource[] }) {
+type Props = { industries: Industry[]; axes: AxisSource[] };
+
+export function Compass({ industries, axes: allAxes }: Props) {
+  const axes = allAxes.filter(isScored);
+  const references = allAxes.filter((a) => !isScored(a));
   const defaults: Weights = Object.fromEntries(axes.map((a) => [a.id, DEFAULT_WEIGHT]));
   const [weights, setWeights] = useState(defaults);
 
   const scores = rank(scoreIndustries(industries, axes, weights));
-  const weightSum = Object.values(weights).reduce((sum, w) => sum + w, 0);
+  const verdict = judge(scores, weights);
+  const held = scores.filter((s) => s.total === null).map((s) => s.industry.name);
+  const weightSum =Object.values(weights).reduce((sum, w) => sum + w, 0);
   const share = (id: string) => (weightSum > 0 ? Math.round((weights[id] / weightSum) * 100) : 0);
   const isDefault = axes.every((a) => weights[a.id] === DEFAULT_WEIGHT);
 
@@ -58,8 +71,11 @@ export function Compass({ industries, axes }: { industries: Industry[]; axes: Ax
       <section className="card" aria-labelledby="compass-title">
         <h2 id="compass-title">산업 나침반</h2>
         <p className="verdict" aria-live="polite">
-          {verdictText(judge(scores, weights))}
+          {verdictText(verdict)}
         </p>
+        {(verdict.kind === "lead" || verdict.kind === "close") && held.length > 0 && (
+          <p className="sub">{held.join(", ")}: 자료가 부족해 이 비교에서 빠졌습니다.</p>
+        )}
 
         <ul className="bars" aria-label="산업별 종합 점수">
           {scores.map(({ industry, axes: axisScores, total }) => (
@@ -86,7 +102,7 @@ export function Compass({ industries, axes }: { industries: Industry[]; axes: Ax
                   const score = axisScores[i].score;
                   return (
                     <span className="row" key={axis.id}>
-                      <strong>{score === null ? "표본 부족" : `${Math.round(score)}점`}</strong>
+                      <strong>{score === null ? "자료 부족" : `${Math.round(score)}점`}</strong>
                       {axis.spec.label}, 비중 {share(axis.id)}%
                     </span>
                   );
@@ -122,7 +138,8 @@ export function Compass({ industries, axes }: { industries: Industry[]; axes: Ax
                         {score === null ? "보류" : `${Math.round(score)}점`}
                         <div className="sub">
                           {value === null ? "값 없음" : formatValue(value, axis.spec.unit)} ·{" "}
-                          {axis.spec.sampleLabel} {sampleSize.toLocaleString("ko-KR")}곳
+                          {axis.spec.sampleLabel} {sampleSize.toLocaleString("ko-KR")}
+                          {axis.spec.sampleUnit}
                         </div>
                       </td>
                     );
@@ -145,8 +162,12 @@ export function Compass({ industries, axes }: { industries: Industry[]; axes: Ax
                 {axis.spec.scale.min}
                 {axis.spec.unit}는 0점, {axis.spec.scale.max}
                 {axis.spec.unit}는 100점으로 환산합니다. {axis.spec.sampleLabel}{" "}
-                {axis.spec.minSample}곳 미만이면 보류합니다.
+                {axis.spec.minSample.toLocaleString("ko-KR")}
+                {axis.spec.sampleUnit} 미만이면 보류합니다.
               </li>
+            ))}
+            {references.map((axis) => (
+              <li key={axis.id}>{axis.spec.label}: 참고용이라 점수에 넣지 않습니다.</li>
             ))}
             <li>종합 점수는 가중 평균이고, 1위와 2위가 {CLOSE_MARGIN}점 미만이면 우열을 말하지 않습니다.</li>
           </ul>
@@ -154,7 +175,7 @@ export function Compass({ industries, axes }: { industries: Industry[]; axes: Ax
       </section>
 
       <div className="charts">
-        {axes.map((axis) => (
+        {[...axes, ...references].map((axis) => (
           <TrendChart key={axis.id} axis={axis} industries={industries} />
         ))}
       </div>

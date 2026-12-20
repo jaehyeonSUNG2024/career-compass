@@ -1,15 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { niceTicks } from "../src/lib/format.ts";
-import { judge, rank, recentAverage, scoreIndustries, toScore } from "../src/lib/score.ts";
-import type { AxisSource, Industry } from "../src/lib/types.ts";
+import {
+  isScored,
+  judge,
+  rank,
+  recentAverage,
+  scoreIndustries,
+  toScore,
+} from "../src/lib/score.ts";
+import type { AxisSource, Industry, ScoredAxis } from "../src/lib/types.ts";
 
 const industries: Industry[] = [
   { id: "a", name: "A", shortName: "A" },
   { id: "b", name: "B", shortName: "B" },
 ];
 
-function axis(id: string, values: Record<string, number>, sampleSize = 50): AxisSource {
+function axis(id: string, values: Record<string, number>, sampleSize = 50): ScoredAxis {
   return {
     id,
     provider: "test",
@@ -20,6 +27,8 @@ function axis(id: string, values: Record<string, number>, sampleSize = 50): Axis
       scale: { min: 0, max: 100 },
       minSample: 10,
       sampleLabel: "기업",
+      sampleUnit: "곳",
+      note: "예시",
     },
     data: {
       synthetic: true,
@@ -31,6 +40,12 @@ function axis(id: string, values: Record<string, number>, sampleSize = 50): Axis
     },
   };
 }
+
+test("scale이 없는 참고 지표는 점수에서 빠진다", () => {
+  const scored = axis("x", { a: 80, b: 20 });
+  const reference: AxisSource = { ...scored, id: "ref", spec: { ...scored.spec, scale: null } };
+  assert.deepEqual([scored, reference].filter(isScored).map((a) => a.id), ["x"]);
+});
 
 test("최근 4개 분기만 평균한다", () => {
   const points = [100, 1, 2, 3, 4].map((value, i) => ({ period: `p${i}`, value }));
