@@ -27,6 +27,7 @@ const axis = {
   sampleLabel: "기업",
   sampleUnit: "곳",
   note: "한계",
+  plain: { text: "{value}% 커짐", multiply: 1, digits: 1, caution: "주의" },
 };
 
 const series = (industry: string, periods: string[]) => ({
@@ -59,6 +60,14 @@ test("scale은 올바른 범위이거나, 참고 지표일 때만 null이다", (
   assert.doesNotThrow(() => parse(null));
   assert.throws(() => parse(undefined), /scale/);
   assert.throws(() => parse({ min: 1, max: 1 }), /scale/);
+});
+
+test("점수에 쓰는 축에는 쉬운 설명이 있어야 한다", () => {
+  const parse = (change: object) =>
+    parseManifest({ ...manifest, axis: { ...axis, ...change } }, "sample");
+  assert.throws(() => parse({ plain: null }), /plain/);
+  assert.throws(() => parse({ plain: { ...axis.plain, text: "값 없음" } }), /plain/);
+  assert.doesNotThrow(() => parse({ plain: null, scale: null }));
 });
 
 test("가상 데이터 표시가 없는 demo.json을 거부한다", () => {

@@ -29,6 +29,7 @@ function axis(id: string, values: Record<string, number>, sampleSize = 50): Scor
       sampleLabel: "기업",
       sampleUnit: "곳",
       note: "예시",
+      plain: { text: "{value}", multiply: 1, digits: 0, caution: "주의" },
     },
     data: {
       synthetic: true,
