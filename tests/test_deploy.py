@@ -36,13 +36,20 @@ class Definition(unittest.TestCase):
 
 class Deploy(unittest.TestCase):
     def test_없으면_만들고_있으면_고친다(self):
-        jobs = FakeJobs({"list": {}, "create": {"job_id": 7}})
+        saved = {"settings": deploy.JOB}
+        jobs = FakeJobs({"list": {}, "create": {"job_id": 7}, "get": saved})
         self.assertEqual(quiet(deploy.deploy, jobs), 7)
-        self.assertEqual([c[1] for c in jobs.calls], ["list", "create"])
+        self.assertEqual([c[1] for c in jobs.calls], ["list", "create", "get"])
 
-        jobs = FakeJobs({"list": {"jobs": [{"job_id": 3}]}, "reset": {}})
+        jobs = FakeJobs({"list": {"jobs": [{"job_id": 3}]}, "update": {}, "get": saved})
         self.assertEqual(quiet(deploy.deploy, jobs), 3)
-        self.assertEqual(jobs.calls[1], ("POST", "reset", {"job_id": 3, "new_settings": deploy.JOB}))
+        self.assertEqual(jobs.calls[1], ("POST", "update", {"job_id": 3, "new_settings": deploy.JOB}))
+
+    def test_저장된_예약이_정의와_다르면_실패한다(self):
+        paused = {**deploy.JOB, "schedule": {**deploy.JOB["schedule"], "pause_status": "PAUSED"}}
+        jobs = FakeJobs({"list": {}, "create": {"job_id": 7}, "get": {"settings": paused}})
+        with self.assertRaisesRegex(deploy.DeployError, "pause_status"):
+            quiet(deploy.deploy, jobs)
 
     def test_실패하면_원인을_알리고_계정과_주소는_가린다(self):
         jobs = FakeJobs(

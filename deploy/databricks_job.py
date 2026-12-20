@@ -88,11 +88,20 @@ def deploy(jobs: Jobs) -> int:
     if len(found) > 1:
         raise DeployError(f"이름이 {JOB['name']}인 작업이 {len(found)}개입니다. 하나만 남겨 주세요.")
     if found:
-        jobs.call("POST", "reset", job_id=found[0]["job_id"], new_settings=JOB)
+        job_id = found[0]["job_id"]
+        # reset은 Databricks 화면에서 넣은 실패 알림까지 지우므로 쓰지 않습니다.
+        jobs.call("POST", "update", job_id=job_id, new_settings=JOB)
         print(f"작업을 고쳤습니다: {JOB['name']}")
-        return found[0]["job_id"]
-    job_id = jobs.call("POST", "create", **JOB)["job_id"]
-    print(f"작업을 만들었습니다: {JOB['name']}")
+    else:
+        job_id = jobs.call("POST", "create", **JOB)["job_id"]
+        print(f"작업을 만들었습니다: {JOB['name']}")
+
+    saved = jobs.call("GET", "get", job_id=job_id)["settings"]
+    for part in ("schedule", "git_source"):
+        wrong = [key for key, value in JOB[part].items() if saved.get(part, {}).get(key) != value]
+        if wrong:
+            raise DeployError(f"저장된 {part}의 {', '.join(wrong)} 값이 정의와 다릅니다.")
+    print(f"예약 확인: {JOB['schedule']['quartz_cron_expression']} ({JOB['schedule']['timezone_id']})")
     return job_id
 
 

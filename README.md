@@ -68,11 +68,21 @@ GitHub 서버 중 일부는 KOSIS에 연결되지 않습니다. 그래서 월요
 
 Gold의 점수 계산은 `npm test`가 SQLite에서 실행해 사이트의 계산과 비교합니다.
 
+### 매주 자동 실행
+
+Databricks의 `career-compass-weekly` 작업이 매주 일요일 오전 9시(한국 시간)에 `main`의 노트북을 실행합니다. 통계 수집이 월~토에 이뤄지므로 그 주 값이 들어온 뒤입니다. 작업 설정은 `deploy/databricks_job.json`에 있습니다.
+
+설정을 바꾸려면 이 파일을 고쳐 `main`에 합친 뒤, Actions 탭에서 "Databricks 작업 설치"를 고르고 Run workflow를 누릅니다. 작업을 고치고 한 번 시험 실행합니다.
+
+- 설치할 때만 저장소 비밀 값 `DATABRICKS_HOST`(작업 공간 주소)와 `DATABRICKS_TOKEN`(`jobs` 권한의 토큰)이 필요합니다. 매주 실행에는 쓰지 않으므로 토큰은 지우거나 만료되어도 됩니다.
+- 실패 알림은 공개 저장소에 메일 주소를 남기지 않으려고 넣지 않았습니다. 받으려면 Databricks의 작업 화면에서 Job notifications에 추가합니다. 다시 설치해도 지워지지 않습니다.
+
 ## 구조
 
 ```text
 collect/                 공개 데이터 수집기
 notebooks/               Databricks 노트북
+deploy/                  Databricks 예약 작업 정의와 설치
 sources/                 데이터 모듈
   industries.json        비교할 산업 목록
   <모듈>/manifest.json   출처, 민감도, 연결 기준, 비교 축 정의
