@@ -45,7 +45,8 @@ def fetch(url: str, params: dict, attempts: int = 3, timeout: int = 60) -> bytes
             if error.code < 500:
                 break
         except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-            reason = type(error).__name__
+            cause = getattr(error, "reason", None)  # URLError는 시간 초과 같은 실제 원인을 안에 담습니다.
+            reason = type(cause if isinstance(cause, Exception) else error).__name__
     raise CollectError(f"{host} 요청에 실패했습니다 ({reason}).")
 
 
