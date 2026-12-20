@@ -1,0 +1,31 @@
+name: Databricks 작업 설치
+
+# 매주 실행은 Databricks가 스스로 합니다. 이 작업은 예약 작업을 만들거나 고칠 때만 실행합니다.
+on:
+  workflow_dispatch:
+  pull_request: # 임시: 합치기 전에 실제로 설치되는지 확인합니다. 확인이 끝나면 지웁니다.
+    paths:
+      - "deploy/**"
+      - ".github/workflows/databricks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: databricks
+
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 설치하고 시험 실행
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -m deploy.databricks_job
