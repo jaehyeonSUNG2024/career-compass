@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reached_Stage__c</fullName>
+    <description>마지막으로 치른 전형. 단계가 불합격이나 무응답으로 바뀌어도 어디까지 갔는지 남겨 전형별 통과율을 계산합니다.</description>
+    <label>도달한 전형</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>document</fullName>
+                <default>false</default>
+                <label>서류 심사</label>
+            </value>
+            <value>
+                <fullName>test</fullName>
+                <default>false</default>
+                <label>필기·인적성</label>
+            </value>
+            <value>
+                <fullName>interview_1</fullName>
+                <default>false</default>
+                <label>1차 면접</label>
+            </value>
+            <value>
+                <fullName>interview_final</fullName>
+                <default>false</default>
+                <label>최종 면접</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Industry_Group__c</fullName>
+    <description>대시보드의 산업 묶음. 값은 sources/industries.json의 id와 같습니다.</description>
+    <label>산업 묶음</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>it</fullName>
+                <default>false</default>
+                <label>IT·AI·소프트웨어</label>
+            </value>
+            <value>
+                <fullName>manufacturing</fullName>
+                <default>false</default>
+                <label>반도체·배터리·제조</label>
+            </value>
+            <value>
+                <fullName>finance</fullName>
+                <default>false</default>
+                <label>금융·컨설팅</label>
+            </value>
+            <value>
+                <fullName>other</fullName>
+                <default>false</default>
+                <label>그 외</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

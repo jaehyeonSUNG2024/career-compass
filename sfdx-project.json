@@ -1,0 +1,7 @@
+{
+  "packageDirectories": [{ "path": "salesforce", "default": true }],
+  "name": "career-compass",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "67.0"
+}
