@@ -1,0 +1,66 @@
+name: 산업 데이터 수집
+
+on:
+  schedule:
+    - cron: "17 21 * * 0" # UTC 일요일 21:17 = 한국 시간 월요일 06:17
+  workflow_dispatch:
+  # 수집기를 고친 PR은 합치기 전에 실제 호출까지 시험합니다. 이때 결과는 저장하지 않습니다.
+  pull_request:
+    paths:
+      - "collect/**"
+      - ".github/workflows/collect.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+
+jobs:
+  collect:
+    # 포크에서 온 PR에는 인증키가 전달되지 않으므로 실행하지 않습니다.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Seoul # 수집일을 한국 날짜로 남깁니다.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # 하나라도 실패하면 여기서 멈추고, 사이트는 지난번 값을 그대로 보여줍니다.
+      - name: 수집
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: |
+          python -m collect.gdp
+          python -m collect.kosis
+          python -m collect.dart
+
+      - name: 모듈 규격 검사
+        run: npm test
+
+      # Vercel Hobby는 커밋 작성자가 계정 주인이어야 배포하므로 작성자를 저장소 주인으로 둡니다.
+      - name: 저장
+        if: github.event_name != 'pull_request'
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+        run: |
+          git add sources/*/data.json
+          if git diff --cached --quiet; then
+            echo "바뀐 값이 없습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit \
+            --author="$OWNER <$OWNER_ID+$OWNER@users.noreply.github.com>" \
+            -m "Update industry data ($(date +%F))"
+          git push

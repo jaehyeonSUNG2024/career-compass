@@ -38,6 +38,16 @@ KOSIS_API_KEY=
 | `npm run collect:kosis` | 빈 일자리율을 계산해 `industry-hiring/data.json` 저장 |
 | `npm run collect:dart` | 대표 기업의 매출 증가율을 계산해 `industry-growth/data.json` 저장 (참고용) |
 
+### 자동 수집
+
+`.github/workflows/collect.yml`이 매주 월요일 아침(한국 시간)에 세 수집기를 실행하고, 바뀐 `data.json`을 `main`에 커밋합니다. 그러면 Vercel이 사이트를 다시 배포합니다. 수집이나 규격 검사가 실패하면 아무것도 커밋하지 않아 지난번 값이 그대로 남습니다.
+
+- 인증키는 저장소의 Settings > Secrets and variables > Actions에 `DART_API_KEY`, `KOSIS_API_KEY`로 넣습니다.
+- 바로 실행하려면 Actions 탭에서 "산업 데이터 수집"을 고르고 Run workflow를 누릅니다.
+- `collect/`를 고친 PR에서는 저장하지 않고 수집만 시험합니다.
+
+### 계산 기준과 출처
+
 성장성의 환산 범위(-2~10%)는 2010년 이후 세 산업의 4개 분기 평균(-2.0~9.3%)이 들어가도록 정했습니다.
 
 출처:
