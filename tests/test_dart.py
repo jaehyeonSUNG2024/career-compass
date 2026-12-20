@@ -167,6 +167,14 @@ class Common(unittest.TestCase):
                 common.fetch("https://example.test/api", {"crtfc_key": "SECRET"})
         self.assertNotIn("SECRET", str(caught.exception))
 
+    def test_연결_오류는_실제_원인을_알린다(self):
+        for reason, expected in ((TimeoutError("SECRET"), "TimeoutError"), ("SECRET", "URLError")):
+            error = common.urllib.error.URLError(reason)
+            with mock.patch.object(common.urllib.request, "urlopen", side_effect=error):
+                with self.assertRaises(common.CollectError) as caught:
+                    common.fetch("https://example.test/api", {}, attempts=1)
+            self.assertEqual(str(caught.exception), f"example.test 요청에 실패했습니다 ({expected}).")
+
     def test_공개가_아닌_모듈과_빈_결과는_쓰지_않는다(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

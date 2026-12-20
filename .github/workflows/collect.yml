@@ -17,6 +17,43 @@ concurrency:
   group: collect
 
 jobs:
+  # 임시: 어느 출처가 GitHub 서버의 접속을 받는지 확인합니다. 확인이 끝나면 지웁니다.
+  diagnose:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 접속 확인
+        run: |
+          python - <<'PY'
+          import socket, ssl, time
+          hosts = ["github.com", "kosis.kr", "opendart.fss.or.kr", "ecos.bok.or.kr", "apis.data.go.kr"]
+          for host in hosts:
+              start, stage = time.monotonic(), "DNS"
+              try:
+                  address = socket.getaddrinfo(host, 443, socket.AF_INET)[0][4][0]
+                  stage = "TCP"
+                  with socket.create_connection((address, 443), timeout=15) as raw:
+                      stage = "TLS"
+                      with ssl.create_default_context().wrap_socket(raw, server_hostname=host):
+                          stage = "OK"
+                  result = "OK"
+              except OSError as error:
+                  result = f"{stage} 실패 {type(error).__name__}"
+              print(f"{host}: {result} ({time.monotonic() - start:.1f}s)", flush=True)
+          PY
+      - name: OpenDART 수집
+        if: ${{ !cancelled() }}
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -m collect.dart
+
   collect:
     # 포크에서 온 PR에는 인증키가 전달되지 않으므로 실행하지 않습니다.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
