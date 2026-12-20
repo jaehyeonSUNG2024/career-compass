@@ -1,0 +1,19 @@
+{
+  "id": "industry-growth",
+  "title": "기업 공시",
+  "question": "어느 산업이 크고 있나",
+  "status": "active",
+  "phase": 1,
+  "provider": "OpenDART",
+  "schedule": "매주",
+  "sensitivity": "public",
+  "links": ["company", "industry", "date"],
+  "axis": {
+    "label": "성장성",
+    "metric": "대표 기업 매출의 전년 동기 대비 증가율",
+    "unit": "%",
+    "scale": { "min": -10, "max": 30 },
+    "minSample": 10,
+    "sampleLabel": "기업"
+  }
+}

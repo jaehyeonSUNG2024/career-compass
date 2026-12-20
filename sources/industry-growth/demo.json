@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "series": [
+    {
+      "industry": "it",
+      "sampleSize": 20,
+      "points": [
+        { "period": "2024-Q4", "value": 6 },
+        { "period": "2025-Q1", "value": 7 },
+        { "period": "2025-Q2", "value": 8 },
+        { "period": "2025-Q3", "value": 9 },
+        { "period": "2025-Q4", "value": 11 },
+        { "period": "2026-Q1", "value": 12 },
+        { "period": "2026-Q2", "value": 13 },
+        { "period": "2026-Q3", "value": 14 }
+      ]
+    },
+    {
+      "industry": "manufacturing",
+      "sampleSize": 24,
+      "points": [
+        { "period": "2024-Q4", "value": -4 },
+        { "period": "2025-Q1", "value": -2 },
+        { "period": "2025-Q2", "value": 1 },
+        { "period": "2025-Q3", "value": 3 },
+        { "period": "2025-Q4", "value": 6 },
+        { "period": "2026-Q1", "value": 8 },
+        { "period": "2026-Q2", "value": 9 },
+        { "period": "2026-Q3", "value": 8 }
+      ]
+    },
+    {
+      "industry": "finance",
+      "sampleSize": 15,
+      "points": [
+        { "period": "2024-Q4", "value": 5 },
+        { "period": "2025-Q1", "value": 5 },
+        { "period": "2025-Q2", "value": 4 },
+        { "period": "2025-Q3", "value": 4 },
+        { "period": "2025-Q4", "value": 3 },
+        { "period": "2026-Q1", "value": 4 },
+        { "period": "2026-Q2", "value": 4 },
+        { "period": "2026-Q3", "value": 5 }
+      ]
+    }
+  ]
+}

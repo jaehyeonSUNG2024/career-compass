@@ -1,0 +1,12 @@
+{
+  "id": "job-postings",
+  "title": "채용공고 요구 역량",
+  "question": "무엇을 공부해야 하나",
+  "status": "planned",
+  "phase": 3,
+  "provider": "직접 붙여넣기",
+  "schedule": "수시",
+  "sensitivity": "medium",
+  "links": ["company", "skill", "date"],
+  "axis": null
+}

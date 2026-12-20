@@ -1,0 +1,12 @@
+{
+  "id": "applications",
+  "title": "지원 이력",
+  "question": "나는 어디서 잘 통하나",
+  "status": "planned",
+  "phase": 2,
+  "provider": "메일 추출, Salesforce",
+  "schedule": "매주",
+  "sensitivity": "high",
+  "links": ["company", "industry", "date"],
+  "axis": null
+}

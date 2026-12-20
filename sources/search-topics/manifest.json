@@ -1,0 +1,12 @@
+{
+  "id": "search-topics",
+  "title": "검색·유튜브 기록 주제",
+  "question": "나는 무엇에 끌리나",
+  "status": "planned",
+  "phase": 4,
+  "provider": "Google Takeout",
+  "schedule": "분기",
+  "sensitivity": "very-high",
+  "links": ["industry", "date"],
+  "axis": null
+}

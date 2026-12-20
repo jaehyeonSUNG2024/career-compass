@@ -1,0 +1,19 @@
+{
+  "id": "industry-hiring",
+  "title": "고용 통계",
+  "question": "어느 산업이 사람을 찾고 있나",
+  "status": "active",
+  "phase": 1,
+  "provider": "KOSIS",
+  "schedule": "매주",
+  "sensitivity": "public",
+  "links": ["industry", "date"],
+  "axis": {
+    "label": "채용 여건",
+    "metric": "빈 일자리율",
+    "unit": "%",
+    "scale": { "min": 0, "max": 3 },
+    "minSample": 100,
+    "sampleLabel": "사업체"
+  }
+}

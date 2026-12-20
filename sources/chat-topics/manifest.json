@@ -1,0 +1,12 @@
+{
+  "id": "chat-topics",
+  "title": "AI 채팅 주제",
+  "question": "무엇을 배우고 어디서 막히나",
+  "status": "planned",
+  "phase": 4,
+  "provider": "Claude, Gemini 내보내기",
+  "schedule": "분기",
+  "sensitivity": "very-high",
+  "links": ["skill", "industry", "date"],
+  "axis": null
+}

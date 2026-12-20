@@ -1,0 +1,5 @@
+[
+  { "id": "it", "name": "IT·AI·소프트웨어", "shortName": "IT·AI" },
+  { "id": "manufacturing", "name": "반도체·배터리·제조", "shortName": "제조" },
+  { "id": "finance", "name": "금융·컨설팅", "shortName": "금융·컨설팅" }
+]
