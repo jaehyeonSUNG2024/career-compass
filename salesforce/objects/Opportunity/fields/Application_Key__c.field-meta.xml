@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>회사 키, 직무, 지원일로 만든 값. 여러 메일에 같은 지원이 있어도 한 건으로 합칩니다.</description>
+    <externalId>true</externalId>
+    <label>지원 키</label>
+    <length>200</length>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

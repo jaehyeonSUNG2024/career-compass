@@ -6,6 +6,8 @@ next-env.d.ts
 __pycache__/
 .vercel/
 .claude/
+.sf/
+.sfdx/
 
 # 키와 비밀값
 .env*

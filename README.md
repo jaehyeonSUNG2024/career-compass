@@ -77,9 +77,33 @@ Databricks의 `career-compass-weekly` 작업이 매주 일요일 오전 9시(한
 - 설치할 때만 저장소 비밀 값 `DATABRICKS_HOST`(작업 공간 주소)와 `DATABRICKS_TOKEN`(`jobs` 권한의 토큰)이 필요합니다. 매주 실행에는 쓰지 않으므로 토큰은 지우거나 만료되어도 됩니다.
 - 실패 알림은 공개 저장소에 메일 주소를 남기지 않으려고 넣지 않았습니다. 받으려면 Databricks의 작업 화면에서 Job notifications에 추가합니다. 다시 설치해도 지워지지 않습니다.
 
+## Salesforce 지원 이력
+
+지원 과정을 영업 파이프라인처럼 관리합니다. 회사는 Account, 지원 한 건은 Opportunity, 전형은 Stage입니다. 이 저장소에는 필드와 단계의 정의만 있고 실제 지원 내역은 없습니다.
+
+| 추가한 것 | 쓰임 |
+|---|---|
+| Account의 산업 묶음 | `sources/industries.json`과 연결 |
+| Opportunity의 지원일, 지원 직무, 지원 경로 | 산업별, 경로별 비교 |
+| Opportunity의 도달한 전형 | 불합격이나 무응답이 되어도 어디까지 갔는지 남겨 전형별 통과율 계산 |
+| 회사 키, 지원 키 | 여러 메일에 있는 같은 지원을 한 건으로 합침 |
+
+Developer Edition에 설치하려면 Setup의 Agentforce Vibes에서 브라우저 편집기를 열고, 터미널에서 실행합니다.
+
+```bash
+git clone https://github.com/jaehyeonSUNG2024/career-compass.git
+cd career-compass
+sf project deploy start
+sf org assign permset --name Career_Compass
+```
+
+마지막 명령은 새 필드를 볼 권한을 줍니다. 배포만 하면 관리자에게도 필드가 보이지 않습니다.
+
 ## 구조
 
 ```text
+sfdx-project.json        Salesforce 프로젝트 설정
+salesforce/              Salesforce 필드, 전형 단계, 권한 정의
 collect/                 공개 데이터 수집기
 notebooks/               Databricks 노트북
 deploy/                  Databricks 예약 작업 정의와 설치

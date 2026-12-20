@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reached</fullName>
+    <active>true</active>
+    <description>어디까지 갔는지 모르는 지원이 생기면 전형별 통과율이 틀어집니다.</description>
+    <errorConditionFormula>AND(IsClosed, NOT(IsWon), ISBLANK(TEXT(Reached_Stage__c)))</errorConditionFormula>
+    <errorDisplayField>Reached_Stage__c</errorDisplayField>
+    <errorMessage>끝난 지원은 도달한 전형을 선택해 주세요.</errorMessage>
+</ValidationRule>

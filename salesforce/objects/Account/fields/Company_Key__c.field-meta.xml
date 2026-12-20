@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Company_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>회사 이름에서 법인 표기와 공백을 뺀 값. 같은 회사가 두 번 들어가는 것을 막습니다.</description>
+    <externalId>true</externalId>
+    <label>회사 키</label>
+    <length>80</length>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>
