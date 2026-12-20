@@ -58,10 +58,21 @@ GitHub 서버 중 일부는 KOSIS에 연결되지 않습니다. 그래서 월요
 - [KOSIS 산업/규모별 고용](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_MON066) (고용노동부, 사업체노동력조사)
 - [OpenDART](https://opendart.fss.or.kr) (금융감독원 전자공시)
 
+## Databricks 분석
+
+`notebooks/industry_compass.py`는 Databricks Free Edition에서 실행하는 노트북입니다. 저장소의 `data.json`을 읽어 Bronze, Silver, Gold 테이블을 `career_compass` 스키마에 만듭니다. 사이트에는 최신 값만 있지만 Bronze에는 노트북을 실행할 때마다 그 수집분이 쌓이므로, 나중에 통계가 고쳐진 내역도 볼 수 있습니다.
+
+1. Workspace에서 Create > Git folder를 누르고 이 저장소 주소를 넣습니다.
+2. `notebooks/industry_compass`를 열고 Serverless에 연결한 뒤 Run all을 누릅니다.
+3. `sources` 폴더를 찾지 못한다는 오류가 나면 위쪽 `repo_path` 칸에 `/Workspace`로 시작하는 Git 폴더 경로를 넣습니다.
+
+Gold의 점수 계산은 `npm test`가 SQLite에서 실행해 사이트의 계산과 비교합니다.
+
 ## 구조
 
 ```text
 collect/                 공개 데이터 수집기
+notebooks/               Databricks 노트북
 sources/                 데이터 모듈
   industries.json        비교할 산업 목록
   <모듈>/manifest.json   출처, 민감도, 연결 기준, 비교 축 정의
