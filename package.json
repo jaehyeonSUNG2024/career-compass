@@ -8,7 +8,12 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"tests/**/*.test.ts\""
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:collect": "python -m unittest discover -s tests -p \"test_*.py\"",
+    "collect:check": "python -m collect.dart --check",
+    "collect:dart": "python -m collect.dart",
+    "collect:gdp": "python -m collect.gdp",
+    "collect:kosis": "python -m collect.kosis"
   },
   "dependencies": {
     "next": "^16.5.3",

@@ -165,6 +165,11 @@ button:disabled {
   line-height: 1.4;
 }
 
+/* 비교에서 빠진 산업 안내는 결론 바로 아래에 붙입니다. */
+.verdict + .sub {
+  margin: -16px 0 20px;
+}
+
 .bars {
   display: grid;
   gap: 14px;

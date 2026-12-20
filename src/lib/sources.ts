@@ -5,6 +5,7 @@ import type { AxisData, AxisSource, Industry, Manifest } from "./types.ts";
 const SENSITIVITIES = ["public", "medium", "high", "very-high"];
 const LINKS = ["company", "industry", "skill", "date"];
 const PERIOD = /^\d{4}-Q[1-4]$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function check(condition: unknown, folder: string, message: string): asserts condition {
   if (!condition) throw new Error(`sources/${folder}: ${message}`);
@@ -29,19 +30,32 @@ export function parseManifest(raw: unknown, folder: string): Manifest {
   );
   check(m.axis !== undefined, folder, "axis가 없습니다. 비교 축이 아니면 null로 둡니다");
   if (m.axis) {
-    for (const key of ["label", "metric", "unit", "sampleLabel"] as const) {
+    for (const key of ["label", "metric", "unit", "sampleLabel", "sampleUnit", "note"] as const) {
       check(isText(m.axis[key]), folder, `axis.${key}가 비어 있습니다`);
     }
-    check(m.axis.scale?.min < m.axis.scale?.max, folder, "axis.scale은 min < max여야 합니다");
+    check(
+      m.axis.scale === null || m.axis.scale?.min < m.axis.scale?.max,
+      folder,
+      "axis.scale은 min < max여야 합니다. 점수에 쓰지 않는 참고 지표면 null로 둡니다",
+    );
     check(m.axis.minSample > 0, folder, "axis.minSample은 0보다 커야 합니다");
   }
   return m;
 }
 
-export function parseAxisData(raw: unknown, folder: string, industryIds: string[]): AxisData {
+export function parseAxisData(
+  raw: unknown,
+  folder: string,
+  industryIds: string[],
+  file: "demo.json" | "data.json" = "demo.json",
+): AxisData {
   const d = raw as AxisData;
-  // 공개 데모에 실제 데이터가 섞여 나가는 것을 막는 검사입니다.
-  check(d?.synthetic === true, folder, "demo.json에는 \"synthetic\": true가 필요합니다");
+  // 가상 값과 실제 값이 서로의 이름으로 화면에 나가는 것을 막는 검사입니다.
+  const synthetic = file === "demo.json";
+  check(d?.synthetic === synthetic, folder, `${file}에는 "synthetic": ${synthetic}가 필요합니다`);
+  if (!d.synthetic) {
+    check(DATE.test(d.retrievedAt), folder, "data.json에는 수집일 retrievedAt(2026-12-20 형식)이 필요합니다");
+  }
   check(Array.isArray(d.series) && d.series.length > 0, folder, "series가 비어 있습니다");
   const periods = d.series[0].points.map((p) => p.period);
   for (const s of d.series) {
@@ -77,12 +91,19 @@ export function loadSources(root = path.join(process.cwd(), "sources")) {
     const dir = path.join(root, entry.name);
     const manifest = parseManifest(readJson(path.join(dir, "manifest.json")), entry.name);
     manifests.push(manifest);
+    const collected = fs.existsSync(path.join(dir, "data.json"));
+    check(
+      !collected || manifest.sensitivity === "public",
+      entry.name,
+      "공개 데이터가 아닌 모듈의 data.json은 이 저장소에 둘 수 없습니다",
+    );
     if (manifest.status === "active" && manifest.axis) {
+      const file = collected ? "data.json" : "demo.json";
       axes.push({
         id: manifest.id,
         provider: manifest.provider,
         spec: manifest.axis,
-        data: parseAxisData(readJson(path.join(dir, "demo.json")), entry.name, industryIds),
+        data: parseAxisData(readJson(path.join(dir, file)), entry.name, industryIds, file),
       });
     }
   }

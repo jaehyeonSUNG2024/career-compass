@@ -1,0 +1,120 @@
+{
+  "synthetic": false,
+  "retrievedAt": "2026-12-20",
+  "series": [
+    {
+      "industry": "it",
+      "sampleSize": 757717,
+      "points": [
+        {
+          "period": "2024-Q4",
+          "value": 0.65
+        },
+        {
+          "period": "2025-Q1",
+          "value": 0.68
+        },
+        {
+          "period": "2025-Q2",
+          "value": 0.63
+        },
+        {
+          "period": "2025-Q3",
+          "value": 0.58
+        },
+        {
+          "period": "2025-Q4",
+          "value": 0.51
+        },
+        {
+          "period": "2026-Q1",
+          "value": 0.7
+        },
+        {
+          "period": "2026-Q2",
+          "value": 0.64
+        },
+        {
+          "period": "2026-Q3",
+          "value": 0.61
+        }
+      ]
+    },
+    {
+      "industry": "manufacturing",
+      "sampleSize": 3736141,
+      "points": [
+        {
+          "period": "2024-Q4",
+          "value": 1.13
+        },
+        {
+          "period": "2025-Q1",
+          "value": 0.98
+        },
+        {
+          "period": "2025-Q2",
+          "value": 0.94
+        },
+        {
+          "period": "2025-Q3",
+          "value": 0.91
+        },
+        {
+          "period": "2025-Q4",
+          "value": 0.83
+        },
+        {
+          "period": "2026-Q1",
+          "value": 0.86
+        },
+        {
+          "period": "2026-Q2",
+          "value": 0.95
+        },
+        {
+          "period": "2026-Q3",
+          "value": 1.03
+        }
+      ]
+    },
+    {
+      "industry": "finance",
+      "sampleSize": 1852483,
+      "points": [
+        {
+          "period": "2024-Q4",
+          "value": 0.42
+        },
+        {
+          "period": "2025-Q1",
+          "value": 0.4
+        },
+        {
+          "period": "2025-Q2",
+          "value": 0.41
+        },
+        {
+          "period": "2025-Q3",
+          "value": 0.44
+        },
+        {
+          "period": "2025-Q4",
+          "value": 0.42
+        },
+        {
+          "period": "2026-Q1",
+          "value": 0.38
+        },
+        {
+          "period": "2026-Q2",
+          "value": 0.44
+        },
+        {
+          "period": "2026-Q3",
+          "value": 0.41
+        }
+      ]
+    }
+  ]
+}

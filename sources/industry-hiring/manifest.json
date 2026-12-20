@@ -4,7 +4,7 @@
   "question": "어느 산업이 사람을 찾고 있나",
   "status": "active",
   "phase": 1,
-  "provider": "KOSIS",
+  "provider": "KOSIS, 고용노동부 사업체노동력조사",
   "schedule": "매주",
   "sensitivity": "public",
   "links": ["industry", "date"],
@@ -12,8 +12,10 @@
     "label": "채용 여건",
     "metric": "빈 일자리율",
     "unit": "%",
-    "scale": { "min": 0, "max": 3 },
-    "minSample": 100,
-    "sampleLabel": "사업체"
+    "scale": { "min": 0, "max": 1.5 },
+    "minSample": 100000,
+    "sampleLabel": "근로자",
+    "sampleUnit": "명",
+    "note": "빈 일자리가 많다는 뜻이며, 사람을 구하기 어려운 자리도 포함됩니다. 산업 대분류 기준이라 묶음과 완전히 같지 않습니다. IT·AI는 방송·통신·출판을 포함한 정보통신업, 제조는 제조업 전체, 금융·컨설팅은 금융·보험업과 전문·과학·기술서비스업의 합계입니다."
   }
 }

@@ -1,0 +1,21 @@
+{
+  "id": "industry-gdp",
+  "title": "산업별 성장률",
+  "question": "어느 산업이 크고 있나",
+  "status": "active",
+  "phase": 1,
+  "provider": "KOSIS, 한국은행 국민계정",
+  "schedule": "매주",
+  "sensitivity": "public",
+  "links": ["industry", "date"],
+  "axis": {
+    "label": "성장성",
+    "metric": "산업이 만든 부가가치의 전년 동기 대비 실질 증가율",
+    "unit": "%",
+    "scale": { "min": -2, "max": 10 },
+    "minSample": 1,
+    "sampleLabel": "분기 부가가치",
+    "sampleUnit": "조원",
+    "note": "물가 변동을 뺀 값이며 최근 분기는 나중에 수정될 수 있습니다. 산업 대분류 기준이라 IT·AI는 방송·통신·출판을 포함한 정보통신업, 제조는 제조업 전체, 금융·컨설팅은 금융·보험업과 전문·과학·기술서비스업의 합계입니다."
+  }
+}

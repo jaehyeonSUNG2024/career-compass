@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { seriesColor } from "../lib/colors.ts";
 import { formatValue, longPeriod, niceTicks, shortPeriod } from "../lib/format.ts";
+import { enoughSample, isScored } from "../lib/score.ts";
 import type { AxisSource, Industry } from "../lib/types.ts";
 
 const HEIGHT = 240;
@@ -28,13 +29,31 @@ export function TrendChart({ axis, industries }: { axis: AxisSource; industries:
     return () => observer.disconnect();
   }, []);
 
-  const { label, metric, unit } = axis.spec;
+  const { label, metric, unit, minSample, sampleLabel, sampleUnit } = axis.spec;
+  const title = isScored(axis) ? `${label} 추이` : `${label} 추이 (참고, 점수 제외)`;
   const lines = industries.flatMap((industry) => {
     const series = axis.data.series.find((s) => s.industry === industry.id);
-    return series
+    return series && enoughSample(axis, series.sampleSize)
       ? [{ industry, points: series.points, color: seriesColor(industries, industry.id) }]
       : [];
   });
+  const heldNames = industries
+    .filter((industry) => !lines.some((l) => l.industry.id === industry.id))
+    .map((industry) => industry.name);
+  const heldNote = heldNames.length > 0 && (
+    <p className="sub">
+      {heldNames.join(", ")}: {sampleLabel} {minSample.toLocaleString("ko-KR")}
+      {sampleUnit} 기준에 못 미쳐 그래프에서 뺐습니다.
+    </p>
+  );
+  if (lines.length === 0) {
+    return (
+      <section className="card">
+        <h2>{title}</h2>
+        {heldNote}
+      </section>
+    );
+  }
   const periods = lines[0].points.map((p) => p.period);
   const last = periods.length - 1;
 
@@ -70,10 +89,15 @@ export function TrendChart({ axis, industries }: { axis: AxisSource; industries:
 
   return (
     <section className="card">
-      <h2>{label} 추이</h2>
+      <h2>{title}</h2>
       <p className="sub">
-        {metric} ({unit}), 가상 데이터, 실제 출처 예정: {axis.provider}
+        {metric} ({unit}).{" "}
+        {axis.data.synthetic
+          ? `가상 데이터, 실제 출처 예정: ${axis.provider}`
+          : `출처: ${axis.provider}, ${axis.data.retrievedAt} 수집`}
       </p>
+      <p className="sub">{axis.spec.note}</p>
+      {heldNote}
       <ul className="legend">
         {lines.map((l) => (
           <li key={l.industry.id}>
